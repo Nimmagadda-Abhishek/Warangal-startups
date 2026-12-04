@@ -76,7 +76,6 @@ export function Navbar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [groupOpen, setGroupOpen] = useState<string | null>(null);
-  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
 
   const user = useStore((s) => s.user);
   const notifications = useStore((s) => s.notifications);
@@ -497,14 +496,16 @@ export function Navbar() {
             </div>
           )}
 
+          <p className="mb-1 mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Navigation</p>
           {renderMobileLink({ to: "/", end: true, label: "Home" })}
-
-          {/* Network */}
-          {renderMobileGroup(groups[0])}
-          {renderMobileLink({ to: directLinks.opportunities.to, label: directLinks.opportunities.label })}
-          {/* Explore */}
-          {renderMobileGroup(groups[1])}
-          {renderMobileLink({ to: directLinks.membership.to, label: directLinks.membership.label, accent: true })}
+          {renderMobileLink({ to: "/businesses", label: "Businesses" })}
+          {renderMobileLink({ to: "/startups", label: "Startups" })}
+          {renderMobileLink({ to: "/founders", label: "Founders" })}
+          {renderMobileLink({ to: "/investors", label: "Investors" })}
+          {renderMobileLink({ to: "/opportunities", label: "Opportunities" })}
+          {renderMobileLink({ to: "/events", label: "Events" })}
+          {renderMobileLink({ to: "/stories", label: "Stories" })}
+          {renderMobileLink({ to: "/membership", label: "Membership", accent: true })}
 
           {user ? (
             <div className="mt-6 grid grid-cols-2 gap-3">
@@ -643,43 +644,4 @@ export function Navbar() {
     );
   }
 
-  function renderMobileGroup(g: NavGroup) {
-    const expanded = mobileGroup === g.id;
-    return (
-      <div key={g.id} className="border-b border-white/10">
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setMobileGroup(expanded ? null : g.id)}
-          className="flex min-h-[52px] w-full items-center justify-between text-[15px] font-medium text-white/90"
-        >
-          {g.label}
-          <ChevronGlyph className={cn("h-4 w-4 text-white/60 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")}/>
-        </button>
-        <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none", expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-          <ul className="overflow-hidden">
-            {g.items.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    tabIndex={expanded ? 0 : -1}
-                    className={({ isActive }) =>
-                      cn(
-                        "flex min-h-[52px] items-center border-l border-white/15 pl-4 text-[14px] transition-colors hover:text-gold-300",
-                        isActive ? "text-gold-400" : "text-white/80"
-                      )
-                    }
-                  >
-                    <span>
-                      <span className="block font-medium">{item.label}</span>
-                      <span className="block text-[12px] text-white/50">{item.desc}</span>
-                    </span>
-                  </NavLink>
-                </li>
-                ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
 }
