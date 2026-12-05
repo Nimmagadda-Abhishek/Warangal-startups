@@ -66,10 +66,10 @@ export function Hero() {
             WS <span className="text-gold-500">Hub</span>
           </h1>
           <h2 className="hero-in mt-3 text-[22px] font-bold leading-snug sm:text-[26px]" style={{ animationDelay: "240ms" }}>
-            Warangal’s Business & Startup Ecosystem
+            Warangal’s Directories Ecosystem
           </h2>
           <p className="hero-in mt-3 text-[14px] leading-relaxed text-white/90" style={{ animationDelay: "320ms" }}>
-            Discover businesses. Find startups. Meet founders. Explore opportunities. Connect and grow.
+            Discover businesses. Find startups. Meet founders. Explore events, jobs, offers & opportunities. Connect and grow.
           </p>
 
           <form
@@ -81,10 +81,10 @@ export function Hero() {
             }}
             role="search"
           >
-            <label htmlFor="mobile-hero-search" className="sr-only">Search</label>
+            <label htmlFor="-hero-search" className="sr-only">Search</label>
             <span className="flex items-center pl-3 pr-2 text-navy-900"><Search className="h-[18px] w-[18px]" strokeWidth={2.4} /></span>
             <input
-              id="mobile-hero-search"
+              id="-hero-search"
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
