@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import { BadgeCheck, Building2, CreditCard, RefreshCw, Search, ShieldAlert, Users, X, AlertCircle, ArrowLeft, ArrowRight } from "lucide-react";
+import { BadgeCheck, Building2, CreditCard, RefreshCw, Search, ShieldAlert, Users, X, AlertCircle, ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { adminApi, type ApiMeta } from "../api";
@@ -103,6 +103,7 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [confirming, setConfirming] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ type: "user" | "business"; id: string } | null>(null);
   const [error, setError] = useState("");
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [homepageOrder, setHomepageOrder] = useState<"latest" | "rating">("latest");
@@ -157,7 +158,7 @@ export default function AdminPanel() {
   }, []);
 
   const changeTab = (next: Tab) => {
-    setTab(next); setPage(1); setQuery(""); setQueryInput(""); setConfirming("");
+    setTab(next); setPage(1); setQuery(""); setQueryInput(""); setConfirming(""); setDeleteTarget(null);
     setStatus(next === "users" ? "pending" : "all");
   };
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -169,10 +170,26 @@ export default function AdminPanel() {
   };
 
   const reviewUser = async (id: string, nextStatus: "approved" | "rejected") => {
-    setBusy(id); setError(""); setConfirming("");
+    setBusy(id); setError(""); setConfirming(""); setDeleteTarget(null);
     try { await adminApi.approveUser(id, nextStatus, nextStatus === "rejected" ? "Please contact WS Hub support for next steps." : undefined); await load(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not update account approval."); }
     finally { setBusy(""); }
+  };
+
+  const deleteRecord = async (type: "user" | "business", id: string) => {
+    setBusy(id); setError(""); setConfirming(""); setDeleteTarget(null);
+    try {
+      if (type === "user") await adminApi.removeUser(id);
+      else await adminApi.removeBusiness(id);
+
+      const currentCount = type === "user" ? users.length : businesses.length;
+      if (page > 1 && currentCount === 1) setPage((currentPage) => currentPage - 1);
+      else await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : `Could not delete ${type}.`);
+    } finally {
+      setBusy("");
+    }
   };
 
   const saveHomepageOrder = async () => {
@@ -354,6 +371,7 @@ export default function AdminPanel() {
                   {users.map((u) => {
                     const st = u.approval_status || "pending";
                     const asking = confirming === u.id;
+                    const deleting = deleteTarget?.type === "user" && deleteTarget.id === u.id;
                     return (
                       <article key={u.id} className="flex flex-col gap-4 p-5 hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
@@ -400,6 +418,31 @@ export default function AdminPanel() {
                               Reject
                             </button>
                           ))}
+                          {deleting ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy === u.id}
+                                onClick={() => void deleteRecord("user", u.id)}
+                                className={cn("min-h-[40px] rounded-lg bg-red-700 px-4 text-[13px] font-semibold text-white hover:bg-red-800 disabled:opacity-50", EASE, FOCUS)}
+                              >
+                                {busy === u.id ? "Deleting…" : "Confirm delete"}
+                              </button>
+                              <button type="button" disabled={busy === u.id} onClick={() => setDeleteTarget(null)} className={cn("min-h-[40px] rounded-lg px-3 text-[13px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50", EASE, FOCUS)}>
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={busy === u.id}
+                              onClick={() => { setConfirming(""); setDeleteTarget({ type: "user", id: u.id }); }}
+                              aria-label={`Delete user ${u.full_name || u.email || u.id}`}
+                              className={cn("inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-[13px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50", EASE, FOCUS)}
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
+                            </button>
+                          )}
                         </div>
                       </article>
                     );
@@ -408,17 +451,47 @@ export default function AdminPanel() {
               ) : tab === "businesses" ? (
                 <div className="divide-y divide-line">
                   {businesses.length === 0 && <EmptyRow text="No businesses match this filter." />}
-                  {businesses.map((b) => (
-                    <article key={b.id} className="flex flex-col gap-3 p-5 hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
-                        <h2 className="truncate text-[15px] font-bold text-navy-900">{b.name}</h2>
-                        <Meta>{b.city || "Location not set"} · Owner {b.owner_id}</Meta>
-                        <p className="mt-1 text-[13px] text-slate-500">{b.email || b.phone || "No public contact"} · Added {dateLabel(b.created_at)}</p>
-                        <IdLine>{b.id}</IdLine>
-                      </div>
-                      <StatusBadge status={b.status} />
-                    </article>
-                  ))}
+                  {businesses.map((b) => {
+                    const deleting = deleteTarget?.type === "business" && deleteTarget.id === b.id;
+                    return (
+                      <article key={b.id} className="flex flex-col gap-3 p-5 hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <h2 className="truncate text-[15px] font-bold text-navy-900">{b.name}</h2>
+                          <Meta>{b.city || "Location not set"} · Owner {b.owner_id}</Meta>
+                          <p className="mt-1 text-[13px] text-slate-500">{b.email || b.phone || "No public contact"} · Added {dateLabel(b.created_at)}</p>
+                          <IdLine>{b.id}</IdLine>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          <StatusBadge status={b.status} />
+                          {deleting ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy === b.id}
+                                onClick={() => void deleteRecord("business", b.id)}
+                                className={cn("min-h-[40px] rounded-lg bg-red-700 px-4 text-[13px] font-semibold text-white hover:bg-red-800 disabled:opacity-50", EASE, FOCUS)}
+                              >
+                                {busy === b.id ? "Deleting…" : "Confirm delete"}
+                              </button>
+                              <button type="button" disabled={busy === b.id} onClick={() => setDeleteTarget(null)} className={cn("min-h-[40px] rounded-lg px-3 text-[13px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50", EASE, FOCUS)}>
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={busy === b.id}
+                              onClick={() => setDeleteTarget({ type: "business", id: b.id })}
+                              aria-label={`Delete business ${b.name}`}
+                              className={cn("inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-[13px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50", EASE, FOCUS)}
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="divide-y divide-line">

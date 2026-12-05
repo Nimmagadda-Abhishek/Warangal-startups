@@ -216,6 +216,11 @@ export const eventApi = {
   verify: (body: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => apiRequest<any>("/api/events/registrations/verify", { method: "POST", body: JSON.stringify(body) }),
 };
 
+function encodeAdminId(id: string, resource: string) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error(`Invalid ${resource} ID.`);
+  return encodeURIComponent(id);
+}
+
 export const adminApi = {
   stats: () => apiRequest<any>("/api/admin/stats"),
   homepageFeaturedOrder: () => apiRequest<{ order: "latest" | "rating" }>("/api/admin/settings/homepage-featured-order"),
@@ -225,6 +230,7 @@ export const adminApi = {
     Object.entries(params).forEach(([key, value]) => value !== undefined && value !== "" && query.set(key, String(value)));
     return apiRequest<{ data: any[]; meta: ApiMeta }>(`/api/admin/users${query.size ? `?${query}` : ""}`);
   },
+  removeUser: (id: string) => apiRequest<unknown>(`/api/admin/users/${encodeAdminId(id, "user")}`, { method: "DELETE", auth: true }),
   setUserRole: (id: string, role: "user" | "business_owner" | "admin") => apiRequest<any>(`/api/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) }),
   approveUser: (id: string, status: "approved" | "rejected", note?: string) => apiRequest<any>(`/api/admin/users/${id}/approval`, { method: "PATCH", body: JSON.stringify({ status, note }) }),
   businesses: (params: Record<string, string | number | undefined> = {}) => {
@@ -232,6 +238,7 @@ export const adminApi = {
     Object.entries(params).forEach(([key, value]) => value !== undefined && value !== "" && query.set(key, String(value)));
     return apiRequest<{ data: any[]; meta: ApiMeta }>(`/api/admin/businesses${query.size ? `?${query}` : ""}`);
   },
+  removeBusiness: (id: string) => apiRequest<unknown>(`/api/admin/businesses/${encodeAdminId(id, "business")}`, { method: "DELETE", auth: true }),
   updateBusiness: (id: string, body: Record<string, unknown>) => apiRequest<any>(`/api/admin/businesses/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   removeReview: (id: string) => apiRequest<unknown>(`/api/admin/reviews/${id}`, { method: "DELETE" }),
   payments: (params: Record<string, string | number | undefined> = {}) => {

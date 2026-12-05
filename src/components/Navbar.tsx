@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "./Logo";
 import { GlobalSearch } from "./GlobalSearch";
@@ -475,15 +476,16 @@ export function Navbar() {
       </div>
 
       {/* ---------------- Mobile drawer ---------------- */}
-      <div
-        id="mobile-menu"
-        aria-hidden={!open}
-        className={cn(
-          "fixed inset-x-0 bottom-0 top-16 overflow-y-auto overscroll-contain bg-navy-900 transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:hidden",
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
-        )}
-      >
-        <nav className="mx-auto flex max-w-xl flex-col px-5 pb-10 pt-3" aria-label="Mobile">
+      {createPortal(
+        <div
+          id="mobile-menu"
+          aria-hidden={!open}
+          className={cn(
+            "fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto overscroll-contain bg-navy-900 transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:hidden",
+            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+          )}
+        >
+          <nav className="mx-auto flex max-w-xl flex-col px-5 pb-10 pt-3" aria-label="Mobile">
           {user && (
             <div className="mb-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500 text-[13px] font-bold text-navy-900">
@@ -498,8 +500,9 @@ export function Navbar() {
 
           <p className="mb-1 mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Navigation</p>
           {renderMobileLink({ to: "/", end: true, label: "Home" })}
-          {renderMobileLink({ to: "/businesses", label: "Businesses" })}
+          {renderMobileLink({ to: "/businesses", label: "Explore" })}
           {renderMobileLink({ to: "/startups", label: "Startups" })}
+          {renderMobileLink({ to: "/dashboard", label: "Profile" })}
           {renderMobileLink({ to: "/founders", label: "Founders" })}
           {renderMobileLink({ to: "/investors", label: "Investors" })}
           {renderMobileLink({ to: "/opportunities", label: "Opportunities" })}
@@ -541,8 +544,10 @@ export function Navbar() {
               </Link>
             </div>
           )}
-        </nav>
-      </div>
+          </nav>
+        </div>,
+        document.body
+      )}
 
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
