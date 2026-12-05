@@ -132,11 +132,11 @@ export function Hero() {
             className="hero-in mt-3 max-w-[520px] text-[22px] font-bold leading-snug text-white sm:text-[26px] lg:text-[27px]"
             style={{ animationDelay: "240ms" }}
           >
-            Warangal’s Business & Startup Ecosystem
+            Warangal’s Business & Startup Directories 
           </p>
 
           <p className="hero-in mt-3 max-w-[520px] text-[15px] leading-relaxed text-white/90 sm:text-base" style={{ animationDelay: "320ms" }}>
-            Discover businesses. Find startups. Meet founders. Explore opportunities. Connect and grow.
+            Discover businesses. Find startups. Meet founders. Explore events, jobs, offers & opportunities. Connect and grow.
           </p>
 
           <div className="hero-in" style={{ animationDelay: "400ms" }}>
