@@ -53,11 +53,21 @@ function PlanCard({ p, billing, current, currentBilling, currentStatus }: { p: P
       <p className="mt-1 text-[13.5px] text-slate-600">{p.tagline}</p>
 
       <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-[36px] font-extrabold leading-none text-navy-900">{fmtINR(price(p, billing))}</span>
-        <span className="text-[13.5px] text-slate-600">{billing === "yearly" ? "/ year · auto-renew" : "first payment"}{p.monthly === 0 && " · forever"}</span>
+        {billing === "yearly" ? (
+          <>
+            <span className="text-[36px] font-extrabold leading-none text-navy-900">₹2</span>
+            <span className="text-[16px] font-bold text-slate-500 line-through decoration-2">{fmtINR(p.yearly)}</span>
+            <span className="text-[13.5px] text-slate-600">/ first year · then {fmtINR(p.yearly)}/year</span>
+          </>
+        ) : (
+          <>
+            <span className="text-[36px] font-extrabold leading-none text-navy-900">{fmtINR(price(p, billing))}</span>
+            <span className="text-[13.5px] text-slate-600">first payment{p.monthly === 0 && " · forever"}</span>
+          </>
+        )}
       </p>
       {billing === "monthly" && p.monthlyAutopay && <p className="mt-1.5 text-[14px] font-semibold text-navy-700">Then {fmtINR(p.monthlyAutopay)}/month autopay</p>}
-      {billing === "yearly" && p.monthly > 0 && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">Auto-renews once each year</p>}
+      {billing === "yearly" && p.monthly > 0 && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">Launch price for year 1; auto-renews at ₹5,200 once each year</p>}
 
       <ul className="mt-5 flex-1 space-y-2.5 border-t border-line pt-5">
         {p.highlights.map((h) => (
@@ -305,7 +315,7 @@ export function PlanDetail() {
 
           <H2 className="mt-10 text-[20px]">FAQs</H2>
           <div className="mt-4"><Faq items={membershipFaq} /></div>
-          <p className="mt-6 text-[13px] leading-5 text-slate-600">Monthly membership charges ₹3,100 initially and then ₹299 each month by autopay. Yearly membership is ₹5,200 for 12 months. See <Link to="/terms-of-service" className={`underline ${focusRing} rounded`}>Terms of Service</Link>.</p>
+          <p className="mt-6 text-[13px] leading-5 text-slate-600">Monthly membership charges ₹3,100 initially and then ₹299 each month by autopay. The yearly launch offer is ₹2 for the first year; then the regular ₹5,200 yearly price applies. See <Link to="/terms-of-service" className={`underline ${focusRing} rounded`}>Terms of Service</Link>.</p>
         </div>
 
         <aside className="lg:sticky lg:top-[80px] lg:self-start">
@@ -316,10 +326,21 @@ export function PlanDetail() {
               ))}
             </div>
             <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[36px] font-extrabold leading-none text-navy-900">{fmtINR(price(p, billing))}</span>
-              <span className="text-[13.5px] text-slate-600">{billing === "yearly" ? "/ year · auto-renew" : "first payment"}</span>
+              {billing === "yearly" ? (
+                <>
+                  <span className="text-[36px] font-extrabold leading-none text-navy-900">₹2</span>
+                  <span className="text-[16px] font-bold text-slate-500 line-through decoration-2">{fmtINR(p.yearly)}</span>
+                  <span className="text-[13.5px] text-slate-600">/ first year</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[36px] font-extrabold leading-none text-navy-900">{fmtINR(price(p, billing))}</span>
+                  <span className="text-[13.5px] text-slate-600">first payment</span>
+                </>
+              )}
             </p>
             {billing === "monthly" && p.monthlyAutopay && <p className="mt-1.5 text-[14px] font-medium text-slate-700">Then {fmtINR(p.monthlyAutopay)}/month by autopay</p>}
+            {billing === "yearly" && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">Then renews at ₹5,200/year</p>}
             <div className="mt-5">
               {isCurrent ? <CurrentBadge label="Your current plan" />
                 : <Link to={p.id === "free" ? "/signup" : `/membership/checkout?plan=${p.id}&billing=${billing}`} className={btnGold}>{p.cta} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>}
@@ -369,7 +390,7 @@ export function Checkout() {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const amount = billing === "yearly" ? 5200 : 3100;
+  const amount = billing === "yearly" ? 2 : 3100;
   useEffect(() => { document.title = "Membership Checkout — WS Hub"; }, []);
   const startPayment = async () => {
     setError(null); setPaying(true);
@@ -386,7 +407,7 @@ export function Checkout() {
         key: checkout.keyId,
         ...(subscriptionId ? { subscription_id: subscriptionId } : { order_id: orderId, amount: checkout.amount, currency: checkout.currency }),
         name: "WS Hub",
-        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "₹5,200 yearly auto-renewing membership",
+        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "₹2 for the first year, then ₹5,200 yearly renewal",
         prefill: checkout.prefill,
         theme: { color: "#0f2a5c" },
         handler: async (payment) => {
@@ -460,8 +481,9 @@ export function Checkout() {
                 <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gold-500 text-navy-900"><Star className="h-5 w-5" fill="currentColor" /></span>
                 <div>
                   <p className="text-[17px] font-bold text-navy-900">{p.name} Membership</p>
-                  <p className="text-[13.5px] text-slate-700">{billing === "monthly" ? "First payment" : "One payment for 12 months"}: <strong className="text-navy-900">{fmtINR(amount)}</strong></p>
+                  <p className="text-[13.5px] text-slate-700">{billing === "monthly" ? "First payment" : "Launching offer for 12 months"}: <strong className="text-navy-900">{fmtINR(amount)}</strong></p>
                   {billing === "monthly" && <p className="text-[13.5px] font-medium text-navy-700">Then ₹299/month by autopay</p>}
+                  {billing === "yearly" && <p className="text-[13.5px] text-slate-600">Regular price <span className="font-semibold line-through">₹5,200</span>; renews at ₹5,200/year</p>}
                 </div>
               </div>
             </section>
@@ -480,7 +502,7 @@ export function Checkout() {
             <div className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
               <h2 className="text-[15px] font-bold text-navy-900">Payment summary</h2>
               <dl className="mt-4 space-y-2.5 text-[14px]">
-                <div className="flex justify-between gap-4"><dt className="text-slate-700">{billing === "monthly" ? "Initial membership payment" : "Yearly membership"}</dt><dd className="font-semibold text-navy-900">{fmtINR(amount)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-slate-700">{billing === "monthly" ? "Initial membership payment" : "Year 1 launching offer"}</dt><dd className="flex items-center gap-2 font-semibold text-navy-900"><span className="text-slate-500 line-through">₹5,200</span>{fmtINR(amount)}</dd></div>
                 {billing === "monthly" && <div className="flex justify-between gap-4"><dt className="text-slate-700">Monthly autopay after initial payment</dt><dd className="shrink-0 font-semibold text-navy-900">₹299/month</dd></div>}
                 <div className="flex justify-between border-t border-line pt-3 text-[17px]"><dt className="font-bold text-navy-900">Due today</dt><dd className="font-extrabold text-navy-900">{fmtINR(amount)}</dd></div>
               </dl>
@@ -488,7 +510,7 @@ export function Checkout() {
                 {paying ? <><Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" /> Waiting for Razorpay…</> : <><Lock aria-hidden="true" className="h-4 w-4" /> Pay {fmtINR(amount)}</>}
               </button>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-[13px] text-slate-700"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-emerald-700" /> Secure payment through Razorpay</p>
-              <p className="mt-2 text-center text-[12.5px] leading-5 text-slate-600">{billing === "monthly" ? "₹3,100 today, then ₹299/month by autopay." : "₹5,200 today, renewing automatically each year."}</p>
+              <p className="mt-2 text-center text-[12.5px] leading-5 text-slate-600">{billing === "monthly" ? "₹3,100 today, then ₹299/month by autopay." : "₹2 today for year 1. The regular ₹5,200 renews automatically each year."}</p>
             </div>
           </aside>
         </div>

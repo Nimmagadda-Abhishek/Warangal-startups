@@ -641,7 +641,7 @@ export function EditBusinessPage() {
         key: checkout.keyId,
         ...(subscriptionId ? { subscription_id: subscriptionId } : { order_id: orderId, amount: checkout.amount, currency: checkout.currency }),
         name: "WS Hub",
-        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "₹5,200 for one year",
+        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "₹2 for the first year, then ₹5,200 yearly renewal",
         prefill: checkout.prefill,
         theme: { color: "#0f2a5c" },
         handler: async (response) => {
@@ -881,10 +881,13 @@ export function EditBusinessPage() {
             <span className="mt-3 block text-[13px] leading-5 text-slate-700">₹3,100 is charged now. Razorpay sets up monthly automatic payments of ₹299.</span>
           </button>
           <button type="button" disabled={paymentBusy} onClick={() => void startMembershipPayment("yearly")} className={planOption}>
-            <span className={smallLabel}>Yearly</span>
-            <span className="mt-2 block text-[30px] font-extrabold leading-none text-navy-900">₹5,200</span>
-            <span className="mt-1.5 block text-[14px] font-semibold text-navy-700">One payment for one year</span>
-            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Razorpay will automatically renew the ₹5,200 membership once each year.</span>
+            <span className={smallLabel}>Yearly · Launching offer</span>
+            <span className="mt-2 flex items-baseline gap-2">
+              <strong className="text-[30px] font-extrabold leading-none text-navy-900">₹2</strong>
+              <span className="text-[16px] font-bold text-slate-500 line-through">₹5,200</span>
+            </span>
+            <span className="mt-1.5 block text-[14px] font-semibold text-navy-700">First year launch price</span>
+            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Razorpay will then renew the regular ₹5,200 membership once each year.</span>
           </button>
         </div>
         {paymentBusy && <p role="status" className="mt-4 flex items-center justify-center gap-2 text-[13.5px] font-semibold text-navy-700"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" /> Connecting to Razorpay…</p>}
