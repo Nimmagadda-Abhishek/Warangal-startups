@@ -203,13 +203,6 @@ export function Navbar() {
         )}
       />
 
-      <Link
-        to="/membership"
-        className="flex min-h-9 items-center justify-center bg-gold-500 px-4 text-center text-[12px] font-bold text-navy-900 transition-colors hover:bg-gold-400 sm:text-[13px]"
-      >
-        <span>Launching offer: WS Hub yearly membership for <span className="line-through decoration-navy-900/70">₹5,200</span> <strong>₹2</strong> for the first year!</span>
-      </Link>
-
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px] lg:px-8">
         <div className="shrink-0">
           <Logo />
