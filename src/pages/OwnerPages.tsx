@@ -641,7 +641,7 @@ export function EditBusinessPage() {
         key: checkout.keyId,
         ...(subscriptionId ? { subscription_id: subscriptionId } : { order_id: orderId, amount: checkout.amount, currency: checkout.currency }),
         name: "WS Hub",
-        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "₹2 for the first year, then ₹5,200 yearly renewal",
+        description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "Launching offer ₹2 for year 1, then ₹5,200 yearly renewal",
         prefill: checkout.prefill,
         theme: { color: "#0f2a5c" },
         handler: async (response) => {
@@ -886,8 +886,8 @@ export function EditBusinessPage() {
               <strong className="text-[30px] font-extrabold leading-none text-navy-900">₹2</strong>
               <span className="text-[16px] font-bold text-slate-500 line-through">₹5,200</span>
             </span>
-            <span className="mt-1.5 block text-[14px] font-semibold text-navy-700">First year launch price</span>
-            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Razorpay will then renew the regular ₹5,200 membership once each year.</span>
+            <span className="mt-1.5 block text-[14px] font-semibold text-navy-700">Launching offer for year 1</span>
+            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Razorpay charges ₹2 now and renews the membership at ₹5,200 once each year.</span>
           </button>
         </div>
         {paymentBusy && <p role="status" className="mt-4 flex items-center justify-center gap-2 text-[13.5px] font-semibold text-navy-700"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" /> Connecting to Razorpay…</p>}

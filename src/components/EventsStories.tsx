@@ -45,7 +45,7 @@ export function UpcomingEvents({ items }: { items?: any[] }) {
     <div>
       <SectionHeader title="Upcoming Events" to="/events" />
       {upcoming.length === 0 ? (
-        <EmptyDataCard title="Welcome — no upcoming events" text="Real events and workshops will appear here." action="Host an event" to="/dashboard?tab=events" />
+        <EmptyDataCard title="Welcome — no upcoming events" text="Real events and workshops will appear here." action="Host an event" to="/dashboard?tab=events&eventView=organizer" />
       ) : (
         <div className="grid gap-3 sm:grid-cols-3 lg:gap-2.5 xl:gap-3">
           {upcoming.map((e, i) => (

@@ -9,6 +9,7 @@ export interface Opportunity {
   slug: string;
   title: string;
   type: OppType;
+  image?: string;
   industry: string;
   budget: string;
   budgetValue: number; // lakhs, for filtering
@@ -31,7 +32,7 @@ export interface Opportunity {
   timeline: { date: string; label: string }[];
   documents: { name: string; size: string }[];
   faq: { q: string; a: string }[];
-  contact: { name: string; email: string };
+  contact: { name: string; email: string; phone?: string };
   postedAt: string;
 }
 
@@ -86,7 +87,63 @@ export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN"
 
 const doc = (name: string, size = "1.2 MB") => ({ name, size });
 
-export const opportunities: Opportunity[] = [];
+export const opportunities: Opportunity[] = [
+  {
+    slug: "lytortech-we-are-hiring",
+    title: "LytorTech is Hiring - 5 Open Positions",
+    type: "Hiring",
+    image: "/images/lytortech-hiring.jpg",
+    industry: "Technology",
+    budget: "Full-time",
+    budgetValue: 0,
+    location: "Warangal / Hanamkonda",
+    deadline: "2027-01-31",
+    postedBy: { type: "Business", name: "LytorTech Solutions" },
+    verified: true,
+    summary: "LytorTech Solutions is hiring for influencer marketing, customer support, junior mobile app development, and AI video editing roles.",
+    description: "🚀 We’re Hiring at LytorTech!\n\nLytorTech Solutions is expanding its team, and we’re looking for talented, creative, and motivated individuals to join us.\n\nWe have openings for:\n1. Influencer Marketing Executive – 2 Vacancies\n2. Customer Support Executive – 1 Vacancy\n3. Junior Mobile App Developer – 1 Vacancy\n4. AI Video Editor & Content Creator – 1 Vacancy\n\nEmployment is full-time and office-based in Warangal / Hanamkonda.",
+    goals: [
+      "Build and support high-quality digital products",
+      "Create engaging marketing and video content",
+      "Deliver excellent customer service",
+    ],
+    deliverables: [
+      "Influencer Marketing: find and coordinate creators, manage outreach, collaborations and campaigns",
+      "Customer Support: handle customer queries and complaints, assist app setup and provide issue follow-up",
+      "Junior Mobile App Developer: develop and maintain Android and React Native apps",
+      "AI Video Editor: create AI-powered videos, Reels and Shorts",
+    ],
+    tags: ["Hiring", "Jobs", "Warangal", "Hanamkonda", "Full-time", "Office"],
+    stage: ["Established"],
+    urgency: "High",
+    status: "Open",
+    views: 0,
+    applicants: 0,
+    requirements: [
+      "Influencer Marketing Executive – 2 vacancies",
+      "Customer Support Executive – 1 vacancy",
+      "Junior Mobile App Developer – 1 vacancy",
+      "AI Video Editor & Content Creator – 1 vacancy",
+    ],
+    eligibility: [
+      "Interested candidates can share their resume with LytorTech",
+      "Location: Warangal / Hanamkonda",
+      "Employment: Full-time, office-based",
+    ],
+    timeline: [
+      { date: "2026-12-11", label: "Applications opened" },
+      { date: "2027-01-31", label: "Application deadline" },
+    ],
+    documents: [],
+    faq: [
+      { q: "How can I apply?", a: "Email your resume to info@lytortech.in or call 9963516206." },
+      { q: "Where is the job located?", a: "Warangal / Hanamkonda." },
+      { q: "How do I post a job on WS Hub?", a: "Contact 6301111060 to post jobs or opportunities." },
+    ],
+    contact: { name: "LytorTech Solutions", email: "info@lytortech.in", phone: "9963516206" },
+    postedAt: "2026-12-11",
+  },
+];
 
 export const getOpportunity = (slug: string) => opportunities.find((o) => o.slug === slug);
 export const relatedOpportunities = (o: Opportunity, n = 3) =>

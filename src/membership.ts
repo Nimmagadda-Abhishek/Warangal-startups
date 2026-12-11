@@ -46,9 +46,9 @@ export const GST = 0.18;
 export const testimonials: { name: string; role: string; text: string; to: string }[] = [];
 
 export const membershipFaq = [
-  { q: "What are the membership payment options?", a: "Choose monthly billing with a first payment of ₹3,100, followed by ₹299 monthly autopay. During the launch offer, yearly membership is ₹2 for the first year, then renews at the regular ₹5,200 each year." },
+  { q: "What are the membership payment options?", a: "Choose monthly billing with a first payment of ₹3,100, followed by ₹299 monthly autopay. Yearly membership is ₹5,200 and renews at ₹5,200 once each year." },
   { q: "Can I switch plans anytime?", a: "Contact the WS Hub team to change your account membership billing option." },
-  { q: "How does yearly billing work?", a: "Pay ₹2 for your first year during the launch offer. The plan then renews automatically at the regular ₹5,200 once each year through Razorpay." },
+  { q: "How does yearly billing work?", a: "Yearly membership is ₹5,200 and renews automatically at ₹5,200 once each year through Razorpay." },
   { q: "What payment methods do you accept?", a: "UPI, credit/debit cards and net banking." },
   { q: "Can I cancel autopay?", a: "Contact the WS Hub team to cancel future monthly or yearly autopay charges." },
 ];

@@ -142,7 +142,7 @@ export default function Events() {
       filters={filters}
       sorts={[{ value: "soon", label: "Upcoming Soon" }, { value: "popular", label: "Most Popular" }, { value: "price", label: "Price: Low to High" }, { value: "seats", label: "Few Seats Left" }]}
       items={items} match={match} sort={sortFn} keyOf={(e) => e.slug} renderCard={(e, v) => <EventCard e={e} view={v} />} pageSize={5}
-      cta={{ title: "Hosting an event?", text: "Publish your meetup, workshop or conference to 3,200+ members and manage registrations, QR check-in and certificates.", button: "Host an Event", to: "/dashboard?tab=events", icon: <CalendarPlus className="h-7 w-7" strokeWidth={1.6} /> }}
+      cta={{ title: "Hosting an event?", text: "Publish your meetup, workshop or conference to 3,200+ members and manage registrations, QR check-in and certificates.", button: "Host an Event", to: "/dashboard?tab=events&eventView=organizer", icon: <CalendarPlus className="h-7 w-7" strokeWidth={1.6} /> }}
       banner={{ title: "Learn. Network.", highlight: "Build.", text: "Warangal's calendar of founder meetups, investor connects and workshops.", image: "/images/cta-bg.jpg" }}
       emptyHint="No events match. Try 'This Month' or clear the date filter to see everything upcoming."
     />

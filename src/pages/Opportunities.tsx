@@ -61,6 +61,11 @@ export function OpportunityCard({ o, view = "list" }: { o: Opportunity; view?: "
   const link = posterLink(o.postedBy);
   return (
     <article className={cn("card group relative flex overflow-hidden", view === "list" ? "flex-col md:flex-row md:items-stretch" : "flex-col")}>
+      {o.image && (
+        <Link to={`/opportunities/${o.slug}`} className={cn("block shrink-0 overflow-hidden bg-slate-100", view === "list" ? "md:w-[280px]" : "h-[180px] sm:h-[220px]")}>
+          <img src={o.image} alt={`${o.title} hiring poster`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+        </Link>
+      )}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn("rounded-md px-2 py-0.5 text-[10px] font-bold", typeColor[o.type])}>{o.type}</span>
@@ -121,14 +126,14 @@ export default function Opportunities() {
         { value: "budget", label: "Highest Budget" },
         { value: "applicants", label: "Most Applied" },
       ]}
-      items={[]}
+      items={opportunities}
       match={match}
       sort={sortFn}
       keyOf={(o) => o.slug}
       renderCard={(o) => <OpportunityCard o={o} />}
       pageSize={5}
       listOnly
-      cta={{ title: "Have an opportunity to share?", text: "Post your funding, partnership, hiring or collaboration opportunity and reach the right people.", button: "Post Opportunity", to: "/dashboard?tab=post", icon: <Inbox className="h-7 w-7" strokeWidth={1.6} /> }}
+      cta={{ title: "Want to post a job or opportunity?", text: "To post a job, hiring or other opportunity, contact 6301111060.", button: "Call 6301111060", to: "tel:+916301111060", icon: <Inbox className="h-7 w-7" strokeWidth={1.6} /> }}
       banner={{ title: "More Opportunities.", highlight: "A Stronger Warangal.", text: "Every collaboration on WS Hub lives here — from grants to hiring.", image: "/images/cta-bg.jpg" }}
     />
   );

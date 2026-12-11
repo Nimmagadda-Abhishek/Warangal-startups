@@ -41,7 +41,7 @@ export default function OpportunityDetails() {
 
   return (
     <ProfileShell
-      cover="/images/cta-bg.jpg"
+      cover={o.image ?? "/images/cta-bg.jpg"}
       crumbs={[{ label: "Home", to: "/" }, { label: "Opportunities", to: "/opportunities" }, { label: o.title }]}
       avatar={<span className={cn("flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl text-center text-[13px] font-black leading-tight ring-4 ring-white shadow-md sm:h-28 sm:w-28", typeColor[o.type])}>{o.type}</span>}
       title={o.title}
@@ -222,7 +222,14 @@ export default function OpportunityDetails() {
             <div className="mt-3 flex items-center justify-between"><ReportBtn targetType="opportunity" targetSlug={o.slug} /><span className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Clock className="h-3 w-3" /> Updated 2d ago</span></div>
           </SideCard>
           <SideCard title="Contact">
-            {user ? <p className="text-[12.5px] text-slate-700">{o.contact.name}<br /><a href={`mailto:${o.contact.email}`} className="text-navy-700 hover:underline">{o.contact.email}</a></p> : <LockedNote text="Contact details are visible to members." />}
+            {user ? (
+              <p className="text-[12.5px] text-slate-700">
+                {o.contact.name}<br />
+                <a href={`mailto:${o.contact.email}`} className="text-navy-700 hover:underline">{o.contact.email}</a>
+                {o.contact.phone && <><br /><a href={`tel:+91${o.contact.phone}`} className="text-navy-700 hover:underline">{o.contact.phone}</a></>}
+                <br /><span className="mt-2 block border-t border-line pt-2 text-slate-600">To post a job, contact 6301111060.</span>
+              </p>
+            ) : <LockedNote text="Contact details are visible to members." />}
           </SideCard>
           {!closed && (
             <SideCard className="bg-navy-900 text-white">
