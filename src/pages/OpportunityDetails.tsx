@@ -19,7 +19,8 @@ export default function OpportunityDetails() {
   const o = getOpportunity(slug);
   const user = useStore((s) => s.user);
   const app = useStore((s) => applicationFor(s, slug));
-  const infoReqs = useStore((s) => s.infoRequests.filter((r) => r.opportunitySlug === slug));
+  const infoRequests = useStore((s) => s.infoRequests);
+  const infoReqs = infoRequests.filter((r) => r.opportunitySlug === slug);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   useTrackView(`opportunity:${slug}`);
   useEffect(() => {

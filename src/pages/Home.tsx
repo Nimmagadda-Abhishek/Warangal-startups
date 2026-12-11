@@ -8,6 +8,7 @@ import { Opportunities, TrendingBusinesses } from "../components/OpportunitiesTr
 import { CTA } from "../components/CTA";
 import { eventApi, homeApi } from "../api";
 import { Shimmer } from "../components/ui/Shimmer";
+import { opportunities as localOpportunities } from "../opportunities";
 
 /* Loading state mirrors the real layout, so nothing jumps when data arrives */
 function HomeSkeleton() {
@@ -54,6 +55,17 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
+  const liveOpportunities = home?.opportunities ?? home?.requirements;
+  const homepageOpportunities = [
+    ...localOpportunities,
+    ...(Array.isArray(liveOpportunities) ? liveOpportunities : []),
+  ].filter((opportunity, index, all) =>
+    all.findIndex((item) =>
+      (item.slug && item.slug === opportunity.slug) ||
+      (item.id && item.id === opportunity.id) ||
+      (item.title && item.title === opportunity.title)
+    ) === index
+  );
 
   useEffect(() => {
     document.title = "WS Hub — Warangal’s Business & Startup Ecosystem";
@@ -119,7 +131,7 @@ export default function Home() {
             </section>
 
             <section className="mt-14 grid gap-10 lg:mt-16 lg:grid-cols-2 lg:gap-8 xl:gap-10" aria-label="Opportunities and trending">
-              <Opportunities items={home?.opportunities ?? home?.requirements} />
+              <Opportunities items={homepageOpportunities} />
               <TrendingBusinesses items={home?.topRated?.length ? home.topRated : home?.latest} />
             </section>
           </div>

@@ -18,10 +18,10 @@ const fmt = (d: Date, withYear = true) =>
 /* ------------------------------------------------------------------ */
 
 function OpportunityRow({ o, index }: { o: any; index: number }) {
-  const to = `/requirements/${encodeURIComponent(o.slug || o.id)}`;
+  const to = `/opportunities/${encodeURIComponent(o.slug || o.id)}`;
   const kindRaw: string = o.type || o.opportunity_type || o.category?.name || (typeof o.category === "string" ? o.category : "");
   const kind = kindRaw ? kindRaw.charAt(0).toUpperCase() + kindRaw.slice(1) : "";
-  const org = o.company || o.organization || o.business?.name || o.owner?.full_name || "";
+  const org = o.company || o.organization || o.business?.name || o.owner?.full_name || o.postedBy?.name || "";
   const place = o.is_remote ? "Remote" : o.city || o.location || "";
   const deadline = parseDate(o.deadline ?? o.closes_at ?? o.expires_at);
   const posted = parseDate(o.created_at ?? o.published_at);
@@ -59,7 +59,7 @@ export function Opportunities({ items }: { items?: any[] }) {
 
   return (
     <div>
-      <SectionHeader title="Business Opportunities" to="/requirements" />
+      <SectionHeader title="Business Opportunities" to="/opportunities" />
       {open.length === 0 ? (
         <EmptyDataCard
           title="Welcome — no opportunities yet"
