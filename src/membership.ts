@@ -23,6 +23,8 @@ export const plans: Plan[] = [
 export const planRank: Record<PlanId, number> = { free: 0, business: 1, premium: 2, enterprise: 3 };
 export const getPlan = (id: string) => plans.find((p) => p.id === id);
 export const fmtINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const membershipOfferEndsAt = new Date("2026-12-16T19:46:54+05:30").getTime();
+export const membershipOfferActive = () => Date.now() < membershipOfferEndsAt;
 
 export type Cell = boolean | string;
 export const comparison: { feature: string; values: Record<PlanId, Cell> }[] = [
@@ -45,10 +47,10 @@ export const GST = 0.18;
 
 export const testimonials: { name: string; role: string; text: string; to: string }[] = [];
 
-export const membershipFaq = [
-  { q: "What are the membership payment options?", a: "Choose monthly billing with a first payment of ₹3,100, followed by ₹299 monthly autopay. Yearly membership is ₹5,200 and renews at ₹5,200 once each year." },
+export const membershipFaq = (offerActive: boolean) => [
+  { q: "What are the membership payment options?", a: offerActive ? "For three days, the first monthly payment is ₹2,999, followed by ₹299 monthly autopay. The yearly offer is ₹1,999 for the first year, then ₹5,200 yearly autopay. After the offer ends, the first monthly payment is ₹3,100 and yearly payment is ₹5,200." : "Monthly membership starts at ₹3,100, followed by ₹299 monthly autopay. Yearly membership starts at ₹5,200 and renews at ₹5,200 once each year." },
   { q: "Can I switch plans anytime?", a: "Contact the WS Hub team to change your account membership billing option." },
-  { q: "How does yearly billing work?", a: "Yearly membership is ₹5,200 and renews automatically at ₹5,200 once each year through Razorpay." },
+  { q: "How does yearly billing work?", a: offerActive ? "The three-day offer charges ₹1,999 for the first year, then renews automatically at ₹5,200 once each year through Razorpay. After the offer, the first yearly payment is ₹5,200." : "Yearly membership charges ₹5,200 and renews automatically at ₹5,200 once each year through Razorpay." },
   { q: "What payment methods do you accept?", a: "UPI, credit/debit cards and net banking." },
   { q: "Can I cancel autopay?", a: "Contact the WS Hub team to cancel future monthly or yearly autopay charges." },
 ];
