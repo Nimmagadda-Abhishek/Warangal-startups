@@ -403,7 +403,10 @@ export function Checkout() {
       if (!RazorpayCheckout) throw new Error("Razorpay checkout did not load. Please try again.");
       new RazorpayCheckout({
         key: checkout.keyId,
-        ...(subscriptionId ? { subscription_id: subscriptionId } : { order_id: orderId, amount: checkout.amount, currency: checkout.currency }),
+        // The yearly launch offer returns both a ₹2 order and a recurring
+        // subscription. The first checkout must charge the order; the
+        // subscription is activated for renewals after that payment verifies.
+        ...(orderId ? { order_id: orderId, amount: checkout.amount, currency: checkout.currency } : { subscription_id: subscriptionId }),
         name: "WS Hub",
         description: billing === "monthly" ? "₹3,100 first payment, then ₹299 monthly autopay" : "Launching offer ₹2 for year 1, then ₹5,200 yearly renewal",
         prefill: checkout.prefill,
@@ -411,7 +414,7 @@ export function Checkout() {
         handler: async (payment) => {
           try {
             await paymentApi.verify({
-              ...(subscriptionId ? { razorpay_subscription_id: payment.razorpay_subscription_id || subscriptionId } : { razorpay_order_id: payment.razorpay_order_id || orderId }),
+              ...(orderId ? { razorpay_order_id: payment.razorpay_order_id || orderId } : { razorpay_subscription_id: payment.razorpay_subscription_id || subscriptionId }),
               razorpay_payment_id: payment.razorpay_payment_id,
               razorpay_signature: payment.razorpay_signature,
             });
