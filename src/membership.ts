@@ -16,15 +16,13 @@ export interface Plan {
 export const plans: Plan[] = [
   { id: "free", name: "Free", tagline: "Get started with basic access.", monthly: 0, yearly: 0, cta: "Get Started", audience: "Explorers & students", highlights: ["Browse all profiles", "1 event per month", "Limited messaging (5/mo)", "Community access"] },
   { id: "business", name: "Business", tagline: "Get discovered by customers and partners.", monthly: 499, yearly: 4990, cta: "Choose Business", audience: "Businesses & SMEs", highlights: ["Verified badge", "Priority listing in directory", "Profile analytics", "Unlimited events", "Post opportunities"] },
-  { id: "premium", name: "WS Hub Membership", tagline: "Build meaningful connections and unlock more opportunities.", monthly: 3100, monthlyAutopay: 299, yearly: 5200, popular: true, cta: "Become a Member", audience: "Founders, professionals & investors", highlights: ["Access to exclusive member events", "Connect with founders, investors and professionals", "Priority access to opportunities", "Learning resources and workshops", "A supportive local business community"] },
+  { id: "premium", name: "WS Hub Membership", tagline: "Build meaningful connections and unlock more opportunities.", monthly: 3100, monthlyAutopay: 299, yearly: 5200, popular: true, cta: "Become a Member", audience: "Founders, professionals & investors", highlights: ["Access to exclusive member events", "Connect with founders, investors and professionals", "Priority access to opportunities", "Learning resources and workshops", "Collaboration reels will be posted", "A supportive local business community"] },
   { id: "enterprise", name: "Enterprise", tagline: "For institutions, corporates & accelerators.", monthly: 4999, yearly: 49990, cta: "Choose Enterprise", audience: "Corporates, banks, institutions", highlights: ["All Premium benefits", "Dedicated account manager", "Custom events & workshops", "Team seats (up to 10)", "API & data exports", "Sponsorship placements"] },
 ];
 
 export const planRank: Record<PlanId, number> = { free: 0, business: 1, premium: 2, enterprise: 3 };
 export const getPlan = (id: string) => plans.find((p) => p.id === id);
 export const fmtINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-export const membershipOfferEndsAt = new Date("2026-12-16T19:46:54+05:30").getTime();
-export const membershipOfferActive = () => Date.now() < membershipOfferEndsAt;
 
 export type Cell = boolean | string;
 export const comparison: { feature: string; values: Record<PlanId, Cell> }[] = [
@@ -47,10 +45,10 @@ export const GST = 0.18;
 
 export const testimonials: { name: string; role: string; text: string; to: string }[] = [];
 
-export const membershipFaq = (offerActive: boolean) => [
-  { q: "What are the membership payment options?", a: offerActive ? "For three days, the first monthly payment is ₹2,999, followed by ₹299 monthly autopay. The yearly offer is ₹1,999 for the first year, then ₹5,200 yearly autopay. After the offer ends, the first monthly payment is ₹3,100 and yearly payment is ₹5,200." : "Monthly membership starts at ₹3,100, followed by ₹299 monthly autopay. Yearly membership starts at ₹5,200 and renews at ₹5,200 once each year." },
+export const membershipFaq = [
+  { q: "What are the membership payment options?", a: "The first 100 members can get monthly membership for ₹1,999, followed by ₹299 monthly autopay, or yearly membership for ₹2,999 for year one, then ₹5,200 yearly autopay. Once those offer slots are used, the standard first payments are ₹3,100 monthly or ₹5,200 yearly." },
   { q: "Can I switch plans anytime?", a: "Contact the WS Hub team to change your account membership billing option." },
-  { q: "How does yearly billing work?", a: offerActive ? "The three-day offer charges ₹1,999 for the first year, then renews automatically at ₹5,200 once each year through Razorpay. After the offer, the first yearly payment is ₹5,200." : "Yearly membership charges ₹5,200 and renews automatically at ₹5,200 once each year through Razorpay." },
+  { q: "How does yearly billing work?", a: "The first 100 members can pay ₹2,999 for year one. Membership then renews automatically at ₹5,200 once each year through Razorpay. If the offer is full, the first yearly payment is ₹5,200." },
   { q: "What payment methods do you accept?", a: "UPI, credit/debit cards and net banking." },
   { q: "Can I cancel autopay?", a: "Contact the WS Hub team to cancel future monthly or yearly autopay charges." },
 ];

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, BadgeCheck, BookOpen, Calendar, Check, CheckCircle2, ChevronDown, ChevronRight, Headphones, Landmark, Loader2, Lock, Play, ShieldCheck, Star, Users, X, Zap } from "lucide-react";
-import { comparison, fmtINR, getPlan, membershipFaq, membershipOfferActive, planRank, plans, testimonials, type Plan } from "../membership";
+import { comparison, fmtINR, getPlan, membershipFaq, planRank, plans, testimonials, type Plan } from "../membership";
 import { Reveal } from "../components/Reveal";
 import { AuthForm } from "../components/ui/AuthForm";
 import { toast, useStore, type PlanId } from "../store";
@@ -67,9 +67,9 @@ function PlanCard({ p, billing, current, currentBilling, currentStatus }: { p: P
           </>
         )}
       </p>
-      {p.id === "premium" && membershipOfferActive() && <p className="mt-1.5 text-[13px] font-bold text-amber-800">3-day offer: {billing === "monthly" ? "₹2,999 today" : "₹1,999 for your first year"}</p>}
+      {p.id === "premium" && <p className="mt-1.5 text-[13px] font-bold text-amber-800">First 100 members: {billing === "monthly" ? "₹1,999 to start" : "₹2,999 for year one"} · subject to availability</p>}
       {billing === "monthly" && p.monthlyAutopay && <p className="mt-1.5 text-[14px] font-semibold text-navy-700">Then {fmtINR(p.monthlyAutopay)}/month autopay</p>}
-      {billing === "yearly" && p.monthly > 0 && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">{membershipOfferActive() && p.id === "premium" ? "Then " : "Auto-renews at "}₹5,200 once each year</p>}
+      {billing === "yearly" && p.monthly > 0 && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">{p.id === "premium" ? "First 100: ₹2,999 for year one, then ₹5,200/year" : `Auto-renews at ${fmtINR(p.yearly)} once each year`}</p>}
 
       <ul className="mt-5 flex-1 space-y-2.5 border-t border-line pt-5">
         {p.highlights.map((h) => (
@@ -249,7 +249,7 @@ export default function Membership() {
               <p className="mt-1 text-[14px] leading-6 text-white/85">Not the right fit? Cancel within 7 days for a full refund.</p>
             </div>
           </div>
-          <Faq items={membershipFaq(membershipOfferActive())} />
+          <Faq items={membershipFaq} />
         </Reveal>
       </div>
     </div>
@@ -316,8 +316,8 @@ export function PlanDetail() {
           )}
 
           <H2 className="mt-10 text-[20px]">FAQs</H2>
-          <div className="mt-4"><Faq items={membershipFaq(membershipOfferActive())} /></div>
-          <p className="mt-6 text-[13px] leading-5 text-slate-600">{membershipOfferActive() ? "For three days, the first monthly payment is ₹2,999 and then ₹299 each month by autopay; yearly membership is ₹1,999 for year one, then ₹5,200 yearly. After the offer, first payments are ₹3,100 monthly or ₹5,200 yearly." : "Monthly membership starts at ₹3,100 and then ₹299 each month by autopay; yearly membership starts at ₹5,200 and renews at ₹5,200 yearly."} See <Link to="/terms-of-service" className={`underline ${focusRing} rounded`}>Terms of Service</Link>.</p>
+          <div className="mt-4"><Faq items={membershipFaq} /></div>
+          <p className="mt-6 text-[13px] leading-5 text-slate-600">The first 100 members can choose ₹1,999 to start monthly, then ₹299/month, or ₹2,999 for year one, then ₹5,200/year. Checkout confirms offer availability. Standard first payments are ₹3,100 monthly or ₹5,200 yearly. See <Link to="/terms-of-service" className={`underline ${focusRing} rounded`}>Terms of Service</Link>.</p>
         </div>
 
         <aside className="lg:sticky lg:top-[80px] lg:self-start">
@@ -342,9 +342,9 @@ export function PlanDetail() {
                 </>
               )}
             </p>
-            {p.id === "premium" && membershipOfferActive() && <p className="mt-1.5 text-[13px] font-bold text-amber-800">3-day offer: {billing === "monthly" ? "₹2,999 today" : "₹1,999 for your first year"}</p>}
+            {p.id === "premium" && <p className="mt-1.5 text-[13px] font-bold text-amber-800">First 100 members: {billing === "monthly" ? "₹1,999 to start" : "₹2,999 for year one"} · subject to availability</p>}
             {billing === "monthly" && p.monthlyAutopay && <p className="mt-1.5 text-[14px] font-medium text-slate-700">Then {fmtINR(p.monthlyAutopay)}/month by autopay</p>}
-            {billing === "yearly" && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">{membershipOfferActive() && p.id === "premium" ? "Then " : "Auto-renews at "}₹5,200 once each year</p>}
+            {billing === "yearly" && <p className="mt-1.5 text-[13.5px] font-semibold text-emerald-800">{p.id === "premium" ? "First 100: ₹2,999 for year one, then ₹5,200/year" : `Auto-renews at ${fmtINR(p.yearly)} once each year`}</p>}
             <div className="mt-5">
               {isCurrent ? <CurrentBadge label="Your current plan" />
                 : <Link to={p.id === "free" ? "/signup" : `/membership/checkout?plan=${p.id}&billing=${billing}`} className={btnGold}>{p.cta} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>}
@@ -394,7 +394,8 @@ export function Checkout() {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [amount, setAmount] = useState(billing === "yearly" ? (membershipOfferActive() ? 1999 : 5200) : (membershipOfferActive() ? 2999 : 3100));
+  const [amount, setAmount] = useState(billing === "yearly" ? 2999 : 1999);
+  const [offerApplied, setOfferApplied] = useState(false);
   useEffect(() => { document.title = "Membership Checkout — WS Hub"; }, []);
   const startPayment = async () => {
     setError(null); setPaying(true);
@@ -402,7 +403,9 @@ export function Checkout() {
       await loadMembershipRazorpay();
       const response = await paymentApi.checkout(billing === "monthly" ? "member_monthly" : "member_yearly") as any;
       const checkout = response?.data ?? response;
-      setAmount(Number(checkout.amount) / 100);
+      const firstCharge = Number(checkout.amount) / 100;
+      setAmount(firstCharge);
+      setOfferApplied(checkout.offerApplied === true);
       const subscriptionId = checkout.subscriptionId as string | undefined;
       const orderId = checkout.orderId as string | undefined;
       if (!subscriptionId && !orderId) throw new Error("The payment service did not return a checkout session.");
@@ -415,7 +418,7 @@ export function Checkout() {
         // subscription is activated for renewals after that payment verifies.
         ...(orderId ? { order_id: orderId, amount: checkout.amount, currency: checkout.currency } : { subscription_id: subscriptionId }),
         name: "WS Hub",
-        description: billing === "monthly" ? `₹${amount.toLocaleString("en-IN")} today, then ₹299 monthly autopay` : `₹${amount.toLocaleString("en-IN")} for year 1, then ₹5,200 yearly renewal`,
+        description: billing === "monthly" ? `₹${firstCharge.toLocaleString("en-IN")} today, then ₹299 monthly autopay` : `₹${firstCharge.toLocaleString("en-IN")} for year 1, then ₹5,200 yearly renewal`,
         prefill: checkout.prefill,
         theme: { color: "#0f2a5c" },
         handler: async (payment) => {
@@ -490,7 +493,8 @@ export function Checkout() {
                 <div>
                   <p className="text-[17px] font-bold text-navy-900">{p.name} Membership</p>
                   <p className="text-[13.5px] text-slate-700">{billing === "monthly" ? "First payment" : "First year payment"}: <strong className="text-navy-900">{fmtINR(amount)}</strong></p>
-                  {membershipOfferActive() && <p className="text-[13px] font-semibold text-amber-800">3-day introductory offer</p>}
+                  {offerApplied && <p className="text-[13px] font-semibold text-amber-800">First 100 member offer applied</p>}
+                  {!offerApplied && <p className="text-[13px] text-slate-600">Offer slots may be full. The confirmed price appears here after checkout starts.</p>}
                   {billing === "monthly" && <p className="text-[13.5px] font-medium text-navy-700">Then ₹299/month by autopay</p>}
                   {billing === "yearly" && <p className="text-[13.5px] text-slate-600">Regular price <span className="font-semibold line-through">₹10,400</span>; renews at ₹5,200/year</p>}
                 </div>

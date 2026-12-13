@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, ArrowRight, BadgeCheck, Building2, CheckCircle2, ExternalLink, Globe2, ImagePlus, Info, LoaderCircle, MailCheck, MapPin, Plus, Save, ShieldCheck, Store, Trash2, UserRound } from "lucide-react";
 import { authApi, businessApi, getAccessToken, homeApi, paymentApi, profileApi, setSession, type Session } from "../api";
 import { filterListingCategories } from "../businesses";
-import { membershipOfferActive } from "../membership";
 import { Field, inputCls, Modal, textareaCls } from "../components/ui/Modal";
 import { Shimmer } from "../components/ui/Shimmer";
 import { login, useStore, type Role } from "../store";
@@ -881,9 +880,9 @@ export function EditBusinessPage() {
           <button type="button" disabled={paymentBusy} onClick={() => void startMembershipPayment("monthly")} className={planOption}>
             <span className={smallLabel}>Monthly autopay</span>
             <span className="mt-2 flex items-baseline gap-2"><span className="text-[16px] font-semibold text-slate-500 line-through">₹6,200</span><strong className="text-[30px] font-extrabold leading-none text-navy-900">₹3,100</strong></span>
-            {membershipOfferActive() && <span className="mt-1.5 block text-[13px] font-bold text-amber-800">3-day offer: ₹2,999 charged today</span>}
+            <span className="mt-1.5 block text-[13px] font-bold text-amber-800">First 100 members: ₹1,999 to start · subject to availability</span>
             <span className="mt-1.5 block text-[14px] font-semibold text-navy-700">Then ₹299/month</span>
-            <span className="mt-3 block text-[13px] leading-5 text-slate-700">{membershipOfferActive() ? "₹2,999 is charged now." : "₹3,100 is charged now."} Razorpay sets up monthly automatic payments of ₹299.</span>
+            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Checkout confirms whether the offer is still available. Standard initial payment is ₹3,100; autopay is ₹299/month.</span>
           </button>
           <button type="button" disabled={paymentBusy} onClick={() => void startMembershipPayment("yearly")} className={planOption}>
             <span className={smallLabel}>Yearly membership</span>
@@ -891,8 +890,8 @@ export function EditBusinessPage() {
               <span className="text-[16px] font-semibold text-slate-500 line-through">₹10,400</span>
               <strong className="text-[30px] font-extrabold leading-none text-navy-900">₹5,200</strong>
             </span>
-            {membershipOfferActive() && <span className="mt-1.5 block text-[13px] font-bold text-amber-800">3-day offer: ₹1,999 charged for year 1</span>}
-            <span className="mt-3 block text-[13px] leading-5 text-slate-700">{membershipOfferActive() ? "₹1,999 is charged now." : "₹5,200 is charged now."} Membership renews at ₹5,200 once each year.</span>
+            <span className="mt-1.5 block text-[13px] font-bold text-amber-800">First 100 members: ₹2,999 for year one · subject to availability</span>
+            <span className="mt-3 block text-[13px] leading-5 text-slate-700">Checkout confirms offer availability. Membership renews at ₹5,200 once each year.</span>
           </button>
         </div>
         {paymentBusy && <p role="status" className="mt-4 flex items-center justify-center gap-2 text-[13.5px] font-semibold text-navy-700"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" /> Connecting to Razorpay…</p>}
