@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
@@ -32,12 +33,21 @@ function eventPlace(e: any): string {
 /* ------------------------------------------------------------------ */
 
 export function UpcomingEvents({ items }: { items?: any[] }) {
-  const startOfToday = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
 
   const upcoming = (items || [])
-    .map((e) => ({ ...e, date: parseDate(e.start_date ?? e.starts_at ?? e.event_date ?? e.date) }))
-    .filter((e) => e.date && e.date >= startOfToday)
+    .map((e) => ({
+      ...e,
+      date: parseDate(e.start_date ?? e.start_at ?? e.starts_at ?? e.event_date ?? e.date),
+      endDate: parseDate(e.end_at ?? e.end_date ?? e.ends_at),
+    }))
+    .filter((e) => e.date && e.date >= startOfToday && (!e.endDate || e.endDate >= now) && !["completed", "cancelled", "canceled"].includes(String(e.status || "").toLowerCase()))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 3);
 
