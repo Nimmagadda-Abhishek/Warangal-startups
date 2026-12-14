@@ -11,6 +11,7 @@ export function AuthForm({ reason, onDone, compact = false }: { reason?: string;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("Founder");
@@ -27,7 +28,7 @@ export function AuthForm({ reason, onDone, compact = false }: { reason?: string;
     try {
       if (mode === "signup") {
         const signedUp = await authApi.signup({
-          email: email.trim(), password, fullName: name.trim(),
+          email: email.trim(), password, fullName: name.trim(), phone: phone.trim(),
           accountType: role === "Business" ? "business_owner" : "user",
           memberType: ({ Founder: "founder", Business: "business", Investor: "investor", Mentor: "mentor", Student: "student", Professional: "professional" } as const)[role],
         });
@@ -81,9 +82,14 @@ export function AuthForm({ reason, onDone, compact = false }: { reason?: string;
         ))}
       </div>
       {mode === "signup" && (
-        <Field label="Full name" htmlFor="auth-name">
-          <input id="auth-name" required className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
-        </Field>
+        <>
+          <Field label="Full name" htmlFor="auth-name">
+            <input id="auth-name" required className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+          </Field>
+          <Field label="Mobile number" htmlFor="auth-phone">
+            <input id="auth-phone" type="tel" required autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Your mobile number" />
+          </Field>
+        </>
       )}
       <Field label="Email" htmlFor="auth-email">
         <input id="auth-email" type="email" required className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />

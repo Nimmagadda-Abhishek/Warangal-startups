@@ -10,7 +10,7 @@ import { cn } from "../utils/cn";
 /* ───────────────────────── Types ───────────────────────── */
 
 type AdminStats = { users: number; pendingUsers: number; businesses: number; published: number; revenueMinor: number };
-type AdminUser = { id: string; email?: string; full_name: string; role: string; approval_status: string; created_at: string; city?: string; country?: string };
+type AdminUser = { id: string; email?: string; phone?: string; full_name: string; role: string; approval_status: string; created_at: string; city?: string; country?: string };
 type AdminBusiness = { id: string; name: string; slug: string; owner_id: string; category_id?: string; city?: string; status: string; email?: string; phone?: string; created_at: string };
 type AdminPayment = {
   id: string; user_id: string; business_id?: string; razorpay_order_id: string; razorpay_payment_id?: string;
@@ -376,7 +376,7 @@ export default function AdminPanel() {
                       <article key={u.id} className="flex flex-col gap-4 p-5 hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <h2 className="truncate text-[15px] font-bold text-navy-900">{u.full_name || "Unnamed member"}</h2>
-                          <Meta>{u.email || "No email on profile"} · {u.role}</Meta>
+                          <Meta>{u.email || "No email on profile"} · {u.phone || "No phone on profile"} · {u.role}</Meta>
                           <p className="mt-1 text-[13px] text-slate-500">
                             Joined {dateLabel(u.created_at)}{u.city ? ` · ${u.city}${u.country ? `, ${u.country}` : ""}` : ""}
                           </p>

@@ -594,7 +594,7 @@ export function Navbar() {
                 g.items.length > 2 ? "w-[520px]" : "w-[300px]"
               )}
             >
-              <ul className={cn("grid gap-x-2 gap-y-0.5 p-3", g.items.length > 2 ? "grid-cols-2" : "grid-cols-1")}>
+              <ul className={cn("relative grid gap-x-2 gap-y-0.5 p-3", g.items.length > 2 ? "grid-cols-2 before:absolute before:bottom-3 before:left-1/2 before:top-3 before:w-px before:bg-line" : "grid-cols-1")}>
                 {g.items.map((item) => (
                     <li key={item.to}>
                       <NavLink

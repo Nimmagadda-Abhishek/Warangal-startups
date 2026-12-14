@@ -101,7 +101,7 @@ export async function apiRequest<T>(
 }
 
 export const authApi = {
-  signup: (body: { email: string; password: string; fullName: string; phone?: string; accountType?: "user" | "business_owner"; memberType?: "founder" | "business" | "investor" | "mentor" | "student" | "professional" }) =>
+  signup: (body: { email: string; password: string; fullName: string; phone: string; accountType?: "user" | "business_owner"; memberType?: "founder" | "business" | "investor" | "mentor" | "student" | "professional" }) =>
     apiRequest<{ user: { id: string; email: string }; session: Session | null; emailConfirmationRequired: boolean }>("/api/auth/signup", { method: "POST", body: JSON.stringify(body), auth: false }),
   login: (email: string, password: string) =>
     apiRequest<{ user: { id: string; email: string }; session: Session }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }), auth: false }),
